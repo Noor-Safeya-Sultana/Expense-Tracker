@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6741e8">
+    <title>My Expense Tracker</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-wallet"></i>
+            <h2>My Expense<br>Tracker</h2>
+            <p>Plan · Track · Save</p>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="active">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </a>
+            <a href="#budgetSection">
+                <i class="fa-solid fa-gauge-high"></i> Budget
+            </a>
+            <a href="#reports">
+                <i class="fa-solid fa-chart-pie"></i> Reports
+            </a>
+            <a href="#yearlySummary">
+                <i class="fa-solid fa-table-list"></i> 12 Months
+            </a>
+            <a href="#history">
+                <i class="fa-solid fa-calendar-days"></i> History
+            </a>
+        </nav>
+
+        <div class="sidebar-note">
+            <i class="fa-solid fa-star"></i>
+            <p>Save today,<br>Secure tomorrow ❤️</p>
+        </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+
+        <header class="topbar">
+            <div>
+                <h1>Hello, Noor Safeya! 👋</h1>
+                <p>Here's your spending overview.</p>
+            </div>
+
+            <div class="record-controls">
+                <input type="month" id="monthFilter">
+
+                <button type="button" id="monthlyViewBtn" class="view-btn active">
+                    Monthly Records
+                </button>
+
+                <button type="button" id="allRecordsBtn" class="view-btn">
+                    All Records
+                </button>
+            </div>
+        </header>
+
+        <!-- Summary cards (click to filter history) -->
+        <section class="summary-grid">
+
+            <div class="summary-card home-card filter-card" data-filter="home" role="button" tabindex="0" aria-pressed="false">
+                <i class="fa-solid fa-house icon"></i>
+                <h3>Home Support</h3>
+                <h2 id="homeReceived">৳ 0</h2>
+                <p>Total received</p>
+                <div class="small-info">
+                    <span>Spent: <b id="homeSpent">৳ 0</b></span>
+                    <span>Saved: <b id="homeSaved">৳ 0</b></span>
+                </div>
+            </div>
+
+            <div class="summary-card tuition-card filter-card" data-filter="tuition" role="button" tabindex="0" aria-pressed="false">
+                <i class="fa-solid fa-graduation-cap icon"></i>
+                <h3>Tuition Income</h3>
+                <h2 id="tuitionReceived">৳ 0</h2>
+                <p>Total received</p>
+                <div class="small-info">
+                    <span>Spent: <b id="tuitionSpent">৳ 0</b></span>
+                    <span>Saved: <b id="tuitionSaved">৳ 0</b></span>
+                </div>
+            </div>
+
+            <div class="summary-card expense-card filter-card" data-filter="expense" role="button" tabindex="0" aria-pressed="false">
+                <i class="fa-solid fa-sack-dollar icon"></i>
+                <h3>Total Expense</h3>
+                <h2 id="totalExpense">৳ 0</h2>
+                <p id="expensePeriodLabel">This month</p>
+                <div class="small-info">
+                    <span id="averageExpenseRow">Average/day: <b id="averageExpense">৳ 0</b></span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Overall balance -->
+        <section class="balance-card">
+            <div>
+                <p>Total Income</p>
+                <h2 id="totalIncome">৳ 0</h2>
+            </div>
+            <div>
+                <p>Total Expense</p>
+                <h2 id="balanceExpense">৳ 0</h2>
+            </div>
+            <div>
+                <p>Remaining Balance</p>
+                <h2 id="remainingBalance">৳ 0</h2>
+            </div>
+        </section>
+
+        <!-- Budget Limits & Alerts -->
+        <section class="panel budget-panel" id="budgetSection">
+            <h2><i class="fa-solid fa-gauge-high"></i> Budget Limits &amp; Alerts</h2>
+
+            <div class="budget-inputs">
+                <div>
+                    <label for="monthlyBudgetInput">Monthly Limit (৳)</label>
+                    <input type="number" id="monthlyBudgetInput" min="0" step="100" placeholder="e.g. 12000">
+                </div>
+                <div>
+                    <label for="dailyBudgetInput">Daily Limit (৳)</label>
+                    <input type="number" id="dailyBudgetInput" min="0" step="50" placeholder="e.g. 500">
+                </div>
+                <button type="button" id="saveBudgetBtn" class="add-btn">Save Budget</button>
+            </div>
+
+            <div id="budgetAlertBox" class="budget-alert" role="status" aria-live="polite">
+                No budget limit set yet.
+            </div>
+
+            <div class="progress-group">
+                <div class="progress-label">
+                    <span>Monthly Usage</span>
+                    <strong id="monthlyBudgetText">No limit</strong>
+                </div>
+                <div class="progress-track">
+                    <div id="monthlyBudgetBar" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="progress-group">
+                <div class="progress-label">
+                    <span>Selected Day Usage</span>
+                    <strong id="dailyBudgetText">No limit</strong>
+                </div>
+                <div class="progress-track">
+                    <div id="dailyBudgetBar" class="progress-fill"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="content-grid">
+
+            <!-- Add / Edit transaction form -->
+            <section class="panel">
+                <h2 id="formTitle"><i class="fa-solid fa-circle-plus"></i> Add Transaction</h2>
+
+                <form id="transactionForm">
+                    <label for="date">Date</label>
+                    <input type="date" id="date" required>
+
+                    <label for="type">Transaction Type</label>
+                    <select id="type" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+
+                    <label for="source">Account / Source</label>
+                    <select id="source" required>
+                        <option value="perday">Daily Expense</option>
+                        <option value="home">Home Support</option>
+                        <option value="tuition">Tuition</option>
+                    </select>
+
+                    <label for="category">Category</label>
+                    <select id="category" required>
+                        <option value="None" selected>None</option>
+                        <option value="Food">Food</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Education">Education</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Rent">Rent</option>
+                        <option value="Internet">Internet</option>
+                        <option value="Health">Health</option>
+                        <option value="Other">Other</option>
+                    </select>
+
+                    <label for="amount">Amount (৳)</label>
+                    <input type="number" id="amount"
+                           placeholder="Enter amount" min="0.01"
+                           step="0.01" required>
+
+                    <label for="description">Description</label>
+                    <input type="text" id="description"
+                           placeholder="e.g. Lunch, bus fare">
+
+                    <div class="form-actions">
+                        <button type="submit" id="submitBtn" class="add-btn">
+                            <i class="fa-solid fa-plus"></i> Add Transaction
+                        </button>
+                        <button type="button" id="cancelEditBtn" class="cancel-btn" hidden>
+                            Cancel Edit
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Expense breakdown -->
+            <section class="panel" id="reports">
+                <h2><i class="fa-solid fa-chart-pie"></i> Expense Breakdown</h2>
+                <div id="expenseChart" class="chart">
+                    <div class="chart-center">
+                        <span>Total Expense</span>
+                        <strong id="chartTotal">৳ 0</strong>
+                    </div>
+                </div>
+                <div id="chartLegend" class="chart-legend"></div>
+            </section>
+
+        </div>
+
+        <!-- Daily expense report -->
+        <section class="panel daily-panel">
+            <h2><i class="fa-solid fa-calendar-day"></i> Per Day Summary</h2>
+
+            <div class="daily-controls">
+                <label for="dailyDate">Choose a date:</label>
+                <input type="date" id="dailyDate">
+            </div>
+
+            <div class="daily-stats">
+                <div>
+                    <p>Daily Expense</p>
+                    <h3 id="dailyTotal">৳ 0</h3>
+                </div>
+                <div>
+                    <p>Transactions</p>
+                    <h3 id="dailyCount">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- 12-Month Summary Table -->
+        <section class="panel" id="yearlySummary">
+            <div class="history-heading">
+                <h2><i class="fa-solid fa-table-list"></i> 12-Month Summary</h2>
+                <select id="yearFilter" aria-label="Select Year"></select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Income</th>
+                            <th>Expense</th>
+                            <th>Savings</th>
+                        </tr>
+                    </thead>
+                    <tbody id="twelveMonthBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Transaction history -->
+        <section class="panel history-panel" id="history">
+            <div class="history-heading">
+                <h2 id="historyHeadingTitle"><i class="fa-solid fa-clock"></i> Recent Transactions</h2>
+                <div class="history-actions">
+                    <button type="button" id="exportBtn" class="export-btn">
+                        <i class="fa-solid fa-download"></i> Export CSV
+                    </button>
+                    <button type="button" id="backupJsonBtn" class="export-btn secondary-btn">
+                        <i class="fa-solid fa-file-export"></i> Backup JSON
+                    </button>
+                    <button type="button" id="restoreJsonBtn" class="export-btn success-btn">
+                        <i class="fa-solid fa-file-import"></i> Restore JSON
+                    </button>
+                    <input type="file" id="restoreJsonInput" accept="application/json" hidden>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Amount</th>
+                            <th>Description</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionList"></tbody>
+                </table>
+            </div>
+
+            <p id="emptyMessage">No transactions for this month yet.</p>
+        </section>
+
+        <footer>
+            <p>Made with ❤️ to track every taka.</p>
+        </footer>
+
+    </main>
+</div>
+
+<div id="toastNotification" role="status" aria-live="polite"></div>
+
+</body>
+</html>
